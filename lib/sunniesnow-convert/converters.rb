@@ -1,12 +1,15 @@
 # frozen_string_literal: true
 
 require 'sunniesnow-convert/converters/base'
+require 'sunniesnow-convert/converters/cos'
 require 'sunniesnow-convert/converters/cytus'
 require 'sunniesnow-convert/converters/cytus2'
 require 'sunniesnow-convert/converters/lyrica'
 
 def (Sunniesnow::Convert::Converter).for game, **opts
 	case game
+	when 'cos'
+		Sunniesnow::Convert::CircleOfSparks.new **opts
 	when 'cytus'
 		Sunniesnow::Convert::Cytus.new **opts
 	when 'cytus2'
