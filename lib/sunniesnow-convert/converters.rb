@@ -5,6 +5,7 @@ require 'sunniesnow-convert/converters/cos'
 require 'sunniesnow-convert/converters/cytus'
 require 'sunniesnow-convert/converters/cytus2'
 require 'sunniesnow-convert/converters/lyrica'
+require 'sunniesnow-convert/converters/tanbeat'
 
 def (Sunniesnow::Convert::Converter).for game, **opts
 	case game
@@ -16,5 +17,7 @@ def (Sunniesnow::Convert::Converter).for game, **opts
 		Sunniesnow::Convert::Cytus2.new **opts
 	when 'lyrica'
 		Sunniesnow::Convert::Lyrica.new **opts
+	when 'tanbeat'
+		Sunniesnow::Convert::Tanbeat.new **opts
 	end
 end
