@@ -3,16 +3,18 @@ class Sunniesnow::Convert::Lyrica < Sunniesnow::Convert::Converter
 	class Chart
 		class Event
 
+			BG_NOTES_CHANNELS = [60, 80]
 			BG_PATTERN_CHANNEL = 40
 			BG_PATTERNS = {
 				a1: :grid, a2: :hexagon, a3: :checkerboard, a4: :diamondGrid, a5: :pentagon, a6: :turntable, a7: :hexagram
 			}.tap { _1.default = :bigText }.freeze
+			LOWEST_INACTIVE_CHANNEL = 100
 
 			attr_accessor :time, :x, :y, :type, :arg, :arg2, :text, :perform
 			attr_accessor :tp_channel, :tp_spawning, :tp_ending
 			attr_reader :bg
 
-			def initialize input, bg
+			def initialize input
 				args = input.split ?|
 				@time = args[0].to_f
 				@tp_channel = args[1].to_i
@@ -30,7 +32,15 @@ class Sunniesnow::Convert::Lyrica < Sunniesnow::Convert::Converter
 					@tp_ending = true
 				end
 				@perform = args[9]&.to_i
-				@bg = bg
+				@bg = @tp_channel == BG_PATTERN_CHANNEL || BG_NOTES_CHANNELS.include?(@tp_channel)
+			end
+
+			def bg?
+				@tp_channel < LOWEST_INACTIVE_CHANNEL && @bg
+			end
+
+			def note?
+				@tp_channel < LOWEST_INACTIVE_CHANNEL && !@bg
 			end
 
 			def sunniesnow_type
@@ -77,10 +87,9 @@ class Sunniesnow::Convert::Lyrica < Sunniesnow::Convert::Converter
 				lines.insert i*2, '' if lines[i*2] == "##{i+1}"
 			end
 			read_meta lines[0]
-			@notes = read_events lines[2], false
-			@bg_events = read_events lines[4], true
-			@legacy_events = read_events lines[6], false
-			@bpm_events = read_events lines[8], false
+			@notes = []
+			@bg_events = []
+			[2, 4, 6, 8].each { read_events lines[_1] }
 			pair_siblings
 		end
 
@@ -94,8 +103,12 @@ class Sunniesnow::Convert::Lyrica < Sunniesnow::Convert::Converter
 			@version = args[5].to_i
 		end
 
-		def read_events input, bg
-			input.split(?,).map! { Event.new _1, bg }
+		def read_events input
+			input.split(?,).each do |data|
+				event = Event.new data
+				@notes.push event if event.note?
+				@bg_events.push event if event.bg?
+			end
 		end
 
 		def pair_siblings
