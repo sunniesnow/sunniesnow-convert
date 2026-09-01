@@ -249,7 +249,7 @@ class Sunniesnow::Convert::Cytus2 < Sunniesnow::Convert::Converter
 				event[:y] = @bottom + note.y * (@top - @bottom)
 				event[:tipPoint] = "l#{note.link_id}" if note.is_link
 				event[:duration] = chart.time_at(note.end_tick) - time if note.is_hold
-				event[:angle] = note.x < 0.5 ? Math::PI : 0 if note.is_flick
+				event[:angle] = [0, Math::PI] if note.is_flick
 				result.events.push get_drop_event note, event if note.is_drop
 				result.events.push event
 			end
