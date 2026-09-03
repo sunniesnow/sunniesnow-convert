@@ -45,7 +45,8 @@ class Sunniesnow::Convert::Lyrica < Sunniesnow::Convert::Converter
 
 			def sunniesnow_type
 				if @bg
-					return BG_PATTERNS[@text.to_sym] if @tp_channel == BG_PATTERN_CHANNEL
+					# strip because some charts have extra spaces by mistake
+					return BG_PATTERNS[@text.strip.to_sym] if @tp_channel == BG_PATTERN_CHANNEL
 					return if @type == 13 # TODO: filter event (anomaly!)
 					[11, 12].include?(@type) ? :image : :bgNote
 				else
