@@ -129,7 +129,7 @@ class Sunniesnow::Convert::Tanbeat < Sunniesnow::Convert::Converter
 
 	def convert_to_chart input, bpm: nil, title: nil, artist: '', charter: 'Aethergame & sunniesnow-convert', difficulty: 0
 		chart = TanbeatData.new JSON.parse input, symbolize_names: true
-		bpm ||= chart.bpm || chart.nbpm
+		raise 'Unknown bpm' unless bpm ||= chart.bpm
 		result = chart.to_sunniesnow bpm.to_f / 60.0
 		result.title = title if title
 		result.artist = artist
